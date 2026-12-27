@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Machine-Checked Spectral Localization and Perturbation Theory in Lean 4: Gershgorin, Brauer, Ostrowski, Bauer-Fike, and Normal Residual Enclosures"
+message: "If you use this software or formalization, please cite it using the metadata from this file."
+type: software
+version: "1.0.0"
+date-released: "2026-12-27"
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/mathlib-spectral-localization-lean"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    email: frohmanbenjamin@gmail.com
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+keywords:
+  - lean4
+  - mathlib
+  - gershgorin
+  - brauer-ovals
+  - ostrowski
+  - bauer-fike
+  - spectral-localization
+  - perturbation-theory
+  - formal-verification

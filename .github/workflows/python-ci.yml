@@ -1,0 +1,29 @@
+name: Python CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  python-ci:
+    name: Numerical verification suite (Python 3.10 & 3.12)
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run CLI benchmark
+        run: python3 python/spectral_loc.py --json
+
+      - name: Run pytest suite
+        run: PYTHONPATH=python pytest -v python/test_spectral_loc.py

@@ -1,0 +1,19 @@
+{
+  "status": "locked",
+  "repository": "BenFrohman/mathlib-spectral-localization-lean",
+  "author": "Benjamin Stanley Frohman",
+  "orcid": "0009-0006-7068-3718",
+  "locked_date": "2026-12-27",
+  "paper_path": "paper/main.tex",
+  "paper_sha256": "7ccd233e736cd8b191b1387507f9592b132e62d6270ab39c0a5a35ecb746c96c",
+  "semantics_module": "SpectralLoc/Semantics.lean",
+  "conjunct_count": 24,
+  "formal_claim_sha256": "1b2d5f1010bf18cda7edd85decb7fffa3b8829b72603812d0c8ba66c4b215613",
+  "paper_claim_sha256": "63bed49a297b1401ec201ac1623598a6f4c7bc3b71c788edb3d2b04474ffa0b6",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

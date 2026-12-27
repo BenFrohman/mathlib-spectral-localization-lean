@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\textbf{Machine-Checked Spectral Localization and Perturbation Theory in Lean 4: Gershgorin, Brauer, Ostrowski, Bauer--Fike, and Normal Residual Enclosures}}
+\author{Benjamin Stanley Frohman\\
+\small ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
+\small \texttt{frohmanbenjamin@gmail.com}}
+\date{December 27, 2026 \quad (Version 1.0.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a Mathlib-grade Lean~4 formalization of five foundational theorems of classical matrix spectral localization and perturbation theory over arbitrary finite-dimensional complex matrices \(A \in \mathbb{C}^{n \times n}\): Gershgorin's row and column disc theorems (1931) with the L\'evy--Desplanques strict diagonal dominance nonsingularity criterion, Brauer's Ovals of Cassini (1947) with inclusion in the Gershgorin union and a constructive \(2 \times 2\) strict sharpness witness, Ostrowski's \(\alpha\)-interpolated row--column localization theorem (1951) for all \(\alpha \in [0, 1]\) via H\"older's inequality, the Bauer--Fike \(\ell^\infty\) eigenvalue perturbation theorem (1960), and the Krylov--Bogoliubov / Weinstein \(\ell^2\) normal residual enclosure bound. All 24 main theorems are unified under a machine-checked semantics lock (\texttt{SpectralLoc/Semantics.lean}) linking \texttt{formal\_claim} to an independent literal transcription \texttt{paper\_claim} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and independent kernel replay via \texttt{lean4checker}. A companion zero-dependency Python verification suite confirms all bounds across 120 complex matrices (420 eigenvalues, 2,100 Ostrowski grid checks, 420 Bauer--Fike perturbations, and 120 unitary normal residual trials).
+\end{abstract}
+
+\section{Introduction}
+Eigenvalue localization and perturbation bounds are among the most widely applied tools in numerical linear algebra, control theory, and functional analysis \cite{hornjohnson2013,varga2004,stewartsun1990}. Rather than computing characteristic polynomials directly, classical exclusion theorems bound the spectrum of a finite complex matrix \(A \in \mathbb{C}^{n \times n}\) from its entries, its induced operator norm, or its residual on a trial vector.
+
+This paper documents a reusable Lean~4 \cite{moura2021lean4} and Mathlib \cite{mathlib2020} library (\texttt{BenFrohman/mathlib-spectral-localization-lean}, toolchain \texttt{leanprover/lean4:v4.26.0}, Mathlib \texttt{v4.26.0}) that formalizes five dense classical results over arbitrary finite index types \([\texttt{Fintype}\ n]\ [\texttt{DecidableEq}\ n]\):
+\begin{enumerate}
+  \item Induced \(\ell^\infty\) vector and matrix operator norms with submultiplicativity and unit normalization (\texttt{SpectralLoc/Defs.lean});
+  \item Gershgorin's row and column disc theorems \cite{gershgorin1931}, the L\'evy--Desplanques nonsingularity theorems \cite{levy1881,desplanques1887}, and the \(\ell^\infty\) spectral radius bound (\texttt{SpectralLoc/Gershgorin.lean});
+  \item Brauer's Ovals of Cassini \cite{brauer1947}, inclusion inside the Gershgorin union, a constructive \(2 \times 2\) strict sharpness witness, and Brauer's nonsingularity criterion (\texttt{SpectralLoc/Brauer.lean});
+  \item Ostrowski's continuous \(\alpha\)-interpolation between column discs (\(\alpha = 0\)) and row discs (\(\alpha = 1\)) \cite{ostrowski1951} proved via H\"older's inequality for \(\alpha \in (0, 1)\), with Ostrowski's nonsingularity criterion (\texttt{SpectralLoc/Ostrowski.lean});
+  \item The Bauer--Fike \(\ell^\infty\) perturbation bound \cite{bauerfike1960} for diagonalizable matrices, unitary \(\ell^2\) isometry, and the Krylov--Bogoliubov / Weinstein residual enclosure \cite{weinstein1934} for unitarily diagonalizable (normal) matrices (\texttt{SpectralLoc/BauerFike.lean}).
+\end{enumerate}
+
+The formalization is scoped strictly to finite-dimensional complex matrices \(\texttt{Matrix}\ n\ n\ \mathbb{C}\). Infinite-dimensional operators, pseudo-spectra, and floating-point rounding error analysis lie outside the present formalization.
+
+\section{Locked Formal Specification}
+For any finite type \(n\) with decidable equality and any \(A \in \mathbb{C}^{n \times n}\), define the deleted row and column radii
+\[
+  R_i(A) := \sum_{j \neq i} \|A_{ij}\|, \qquad C_i(A) := \sum_{j \neq i} \|A_{ji}\|,
+\]
+and, when \(n\) is nonempty, the \(\ell^\infty\) vector norm \(\|v\|_\infty := \max_i \|v_i\|\) and induced \(\ell^\infty\) matrix operator norm \(\|A\|_\infty := \max_i \sum_j \|A_{ij}\|\). A pair \((\mu, v)\) is an eigenpair of \(A\) when \(v \neq 0\) and \(Av = \mu v\).
+
+The verbatim claim locked in \texttt{SpectralLoc/Semantics.lean} asserts all 24 theorems simultaneously over arbitrary finite types \(n\):
+\begin{quote}
+For every finite index type \(n\) with decidable equality and every complex matrix \(A, B, E, V, V_{\mathrm{inv}}, U \in \mathbb{C}^{n \times n}\):
+(1)~\(\|Av\|_\infty \le \|A\|_\infty \|v\|_\infty\) (\texttt{vecInfNorm\_mulVec\_le});
+(2)~\(\|AB\|_\infty \le \|A\|_\infty \|B\|_\infty\) (\texttt{matInfNorm\_mul\_le});
+(3)~\(\|I\|_\infty = 1\) (\texttt{matInfNorm\_one});
+(4)~every eigenpair \((\mu, v)\) of \(A\) satisfies \(\exists i,\ \|\mu - A_{ii}\| \le R_i(A)\) (\texttt{gershgorin\_row});
+(5)~every eigenpair \((\mu, v)\) of \(A^{\mathsf{T}}\) satisfies \(\exists i,\ \|\mu - A_{ii}\| \le C_i(A)\) (\texttt{gershgorin\_col});
+(6)~whenever \(\det(A - \mu I) = 0\), \(\mu\) lies in both the row-disc union and the column-disc union (\texttt{gershgorin\_det\_row\_and\_col});
+(7)--(8)~strict row diagonal dominance (\(\forall i,\ R_i(A) < \|A_{ii}\|\)) implies trivial kernel (\texttt{levy\_desplanques\_row\_ker}) and unit determinant (\texttt{levy\_desplanques\_row\_det});
+(9)--(10)~strict column diagonal dominance (\(\forall i,\ C_i(A) < \|A_{ii}\|\)) implies trivial kernel (\texttt{levy\_desplanques\_col\_ker}) and unit determinant (\texttt{levy\_desplanques\_col\_det});
+(11)~every eigenpair \((\mu, v)\) satisfies \(\|\mu\| \le \|A\|_\infty\) (\texttt{spectral\_radius\_le\_matInfNorm});
+(12)~for \(|n| \ge 2\), every eigenpair \((\mu, v)\) satisfies \(\exists i \neq j,\ \|\mu - A_{ii}\|\|\mu - A_{jj}\| \le R_i(A)R_j(A)\) (\texttt{brauer\_oval});
+(13)~every point in the Brauer oval \(O_{ij}(A)\) belongs to \(D_i(A) \cup D_j(A)\) (\texttt{brauer\_subset\_gershgorin});
+(14)~for the concrete matrix \(M = \begin{pmatrix} 0 & 1 \\ 2 & 10 \end{pmatrix}\) and \(z = 1\), \(z\) lies in the Gershgorin union yet is strictly excluded from every Brauer oval (\texttt{brauer\_strict\_sharpness\_witness});
+(15)--(16)~for \(|n| \ge 2\), strict Brauer oval dominance (\(\forall i \neq j,\ R_i(A)R_j(A) < \|A_{ii}\|\|A_{jj}\|\)) implies trivial kernel (\texttt{brauer\_nonsingular\_ker}) and unit determinant (\texttt{brauer\_nonsingular\_det});
+(17)--(18)~for every \(\alpha \in [0, 1]\), every eigenpair \((\mu, v)\) (\texttt{ostrowski\_eigenpair}) and every root of \(\det(A - \mu I) = 0\) (\texttt{ostrowski\_det}) satisfies \(\exists i,\ \|\mu - A_{ii}\| \le R_i(A)^\alpha C_i(A)^{1-\alpha}\);
+(19)--(20)~strict Ostrowski dominance (\(\forall i,\ R_i(A)^\alpha C_i(A)^{1-\alpha} < \|A_{ii}\|\)) implies trivial kernel (\texttt{ostrowski\_nonsingular\_ker}) and unit determinant (\texttt{ostrowski\_nonsingular\_det});
+(21)~if \(A = V\,\mathrm{diag}(d)\,V_{\mathrm{inv}}\) with \(VV_{\mathrm{inv}} = V_{\mathrm{inv}}V = I\) and \((\mu, v)\) is an eigenpair of \(A + E\), then \(\exists i,\ \|\mu - d_i\| \le \|V\|_\infty \|V_{\mathrm{inv}}\|_\infty \|E\|_\infty\) (\texttt{bauer\_fike});
+(22)~any unitary matrix \(U^{\mathsf{H}} U = I\) preserves squared \(\ell^2\) norm \(\sum_j \|(Uy)_j\|^2 = \sum_j \|y_j\|^2\) (\texttt{unitary\_l2\_sq\_eq});
+(23)--(24)~if \(U^{\mathsf{H}} U = I\) and \(A = U\,\mathrm{diag}(d)\,U^{\mathsf{H}}\), then for any \(x \in \mathbb{C}^n\) and \(\mu \in \mathbb{C}\), \(\exists i,\ \|\mu - d_i\|^2 \sum_j \|x_j\|^2 \le \sum_j \|((A - \mu I)x)_j\|^2\) (\texttt{normal\_residual\_enclosure\_sq}), and for \(x \neq 0\), \(\exists i,\ \|\mu - d_i\| \le \|(A - \mu I)x\|_2 / \|x\|_2\) (\texttt{normal\_residual\_enclosure}).
+\end{quote}
+
+\section{Proof Architecture in Lean 4}
+\subsection{Gershgorin Discs and Brauer Ovals}
+Given an eigenpair \((\mu, v)\) of \(A\), the row equation
+\[
+  (\mu - A_{ii}) v_i = \sum_{j \neq i} A_{ij} v_j
+\]
+is proved once in \texttt{eigenpair\_row\_eq}. Selecting \(i \in n\) maximizing \(\|v_i\|\) immediately yields \texttt{gershgorin\_row}. Because \(\det(A^{\mathsf{T}} - \mu I) = \det(A - \mu I)\), combining \texttt{gershgorin\_row} on \(A\) and \(A^{\mathsf{T}}\) via \texttt{Matrix.exists\_mulVec\_eq\_zero\_iff} yields \texttt{gershgorin\_det\_row\_and\_col} and all four L\'evy--Desplanques nonsingularity theorems.
+
+For Brauer's theorem \cite{brauer1947} when \(|n| \ge 2\), we select \(i\) maximizing \(\|v_i\|\) over \(n\) and \(j \in n \setminus \{i\}\) maximizing \(\|v_j\|\) over the remaining indices. If \(\|v_j\| = 0\), then every off-diagonal component in row \(i\) vanishes, forcing \(\mu = A_{ii}\). Otherwise \(\|v_i\|\|v_j\| > 0\), and multiplying the two bounds \(\|\mu - A_{ii}\|\|v_i\| \le R_i(A)\|v_j\|\) and \(\|\mu - A_{jj}\|\|v_j\| \le R_j(A)\|v_i\|\) cancels \(\|v_i\|\|v_j\|\) directly. Inclusion in the Gershgorin union (\texttt{brauer\_subset\_gershgorin}) follows by contraposition, while \texttt{brauer\_strict\_sharpness\_witness} evaluates the concrete matrix \(M = \begin{pmatrix} 0 & 1 \\ 2 & 10 \end{pmatrix}\) at \(z = 1\): \(\|1 - 0\| = 1 \le R_0(M) = 1\) whereas \(\|1 - 0\|\|1 - 10\| = 9 > 2 = R_0(M) R_1(M)\).
+
+\subsection{Ostrowski Interpolation via H\"older's Inequality}
+The endpoints \(\alpha = 0\) and \(\alpha = 1\) reduce to \texttt{gershgorin\_det\_row\_and\_col} and \texttt{gershgorin\_row}, respectively. For \(\alpha \in (0, 1)\), let \(p = 1/\alpha\) and \(q = 1/(1 - \alpha)\), which form a H\"older conjugate pair (\(1/p + 1/q = 1\), \(p > 1\)). Writing \(\|A_{ij}\|\|v_j\| = \|A_{ij}\|^\alpha \cdot (\|A_{ij}\|^{1-\alpha}\|v_j\|)\) and applying Mathlib's \texttt{Real.inner\_le\_Lp\_mul\_Lq} to each row \(i\), then raising to power \(q\), gives
+\[
+  \|\mu - A_{ii}\|^q \|v_i\|^q \le R_i(A)^{\alpha q} \sum_{j \neq i} \|A_{ij}\| \|v_j\|^q.
+\]
+Assuming for contradiction that \(R_i(A)^\alpha C_i(A)^{1-\alpha} < \|\mu - A_{ii}\|\) for all \(i\), any index with \(\|v_i\| > 0\) must satisfy \(R_i(A) > 0\) and strictly \(C_i(A) \|v_i\|^q < \sum_{j \neq i} \|A_{ij}\| \|v_j\|^q\), while indices with \(v_i = 0\) satisfy the weak inequality. Since \(v \neq 0\), summing over all \(i\) produces a strict inequality whose right-hand side equals its left-hand side after swapping the double sum via \texttt{Finset.sum\_comm}, a contradiction.
+
+\subsection{Bauer--Fike and Normal Residual Enclosures}
+For \(A = V\,\mathrm{diag}(d)\,V_{\mathrm{inv}}\) and an eigenpair \((\mu, v)\) of \(A + E\), setting \(w = V_{\mathrm{inv}} v \neq 0\) yields the exact identity \(V_{\mathrm{inv}} E v = (\mu I - \mathrm{diag}(d)) w\). Choosing \(k\) maximizing \(\|w_k\|\) and \(i_0\) minimizing \(\|\mu - d_j\|\) gives
+\[
+  \|\mu - d_{i_0}\| \|w\|_\infty \le \|(\mu - d_k) w_k\| \le \|V_{\mathrm{inv}} E V w\|_\infty \le \|V_{\mathrm{inv}}\|_\infty \|E\|_\infty \|V\|_\infty \|w\|_\infty,
+\]
+which holds unconditionally even when \(\mu = d_i\) for some \(i\) (avoiding any division by \(\mu I - \mathrm{diag}(d)\)).
+
+For unitarily diagonalizable matrices \(A = U\,\mathrm{diag}(d)\,U^{\mathsf{H}}\) with \(U^{\mathsf{H}} U = I\), we first prove the unitary \(\ell^2\) isometry \texttt{unitary\_l2\_sq\_eq} directly from \(\overline{z}z = \|z\|^2\) and \(\texttt{Matrix.vecMul\_vecMul}\). Finite-dimensional invertibility (\texttt{Matrix.mul\_eq\_one\_comm}) gives \(U U^{\mathsf{H}} = I\), so \((A - \mu I)x = U\,\mathrm{diag}(d - \mu)\,U^{\mathsf{H}} x\). Setting \(y = U^{\mathsf{H}} x\) gives \(\|(A - \mu I)x\|_2^2 = \sum_j \|\mu - d_j\|^2 \|y_j\|^2 \ge (\min_i \|\mu - d_i\|^2) \|x\|_2^2\), proving both \texttt{normal\_residual\_enclosure\_sq} and \texttt{normal\_residual\_enclosure}.
+
+\section{Verification Summary}
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module / Suite & Certified Scope & Verification Status \\
+\midrule
+\texttt{SpectralLoc/Defs.lean} & Radii, \(\ell^\infty\) norms, eigenpair--det equivalence & Standard axioms, \texttt{lean4checker} \\
+\texttt{SpectralLoc/Gershgorin.lean} & Gershgorin (1931), L\'evy--Desplanques, \(\rho(A) \le \|A\|_\infty\) & Standard axioms, \texttt{lean4checker} \\
+\texttt{SpectralLoc/Brauer.lean} & Brauer ovals (1947), inclusion, \(2\times 2\) witness, nonsingularity & Standard axioms, \texttt{lean4checker} \\
+\texttt{SpectralLoc/Ostrowski.lean} & Ostrowski \(\alpha\)-interpolation (1951), nonsingularity & Standard axioms, \texttt{lean4checker} \\
+\texttt{SpectralLoc/BauerFike.lean} & Bauer--Fike (1960), unitary isometry, normal residual bound & Standard axioms, \texttt{lean4checker} \\
+\texttt{SpectralLoc/Semantics.lean} & 24-conjunct \texttt{formal\_claim} \(\leftrightarrow\) \texttt{paper\_claim} lock & Explicit proof, non-\texttt{rfl} \\
+\texttt{python/test\_spectral\_loc.py} & 8 pytest suites, 120 matrices, 420 eigs, 2,100 Ostrowski checks & 8/8 passing (0.18s) \\
+\bottomrule
+\end{tabular}
+\caption{Lean~4 kernel verification and Python numerical corroboration summary.}
+\end{table}
+
+All Lean modules compile under \texttt{leanprover/lean4:v4.26.0} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and only the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, independently checked by \texttt{SpectralLoc/VerifyAxioms.lean} and replayed by \texttt{lean4checker}.
+
+\section{Conclusion}
+We have formalized five classical pillars of matrix spectral localization and perturbation theory in Lean~4 over Mathlib~\texttt{v4.26.0}, unified under a 24-conjunct semantics lock and corroborated by an independent pure-Python verification suite. The API is designed for direct upstream integration into Mathlib's linear algebra library.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
