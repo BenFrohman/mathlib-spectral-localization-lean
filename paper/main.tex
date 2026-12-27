@@ -21,13 +21,13 @@
 \author{Benjamin Stanley Frohman\\
 \small ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
 \small \texttt{frohmanbenjamin@gmail.com}}
-\date{December 27, 2026 \quad (Version 1.0.0)}
+\date{December 27, 2026 \\ \small Version 1.0.0\\ DOI: \href{https://doi.org/10.5281/zenodo.25694035}{10.5281/zenodo.25694035}\\ Concept DOI: \href{https://doi.org/10.5281/zenodo.25694034}{10.5281/zenodo.25694034}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present a Mathlib-grade Lean~4 formalization of five foundational theorems of classical matrix spectral localization and perturbation theory over arbitrary finite-dimensional complex matrices \(A \in \mathbb{C}^{n \times n}\): Gershgorin's row and column disc theorems (1931) with the L\'evy--Desplanques strict diagonal dominance nonsingularity criterion, Brauer's Ovals of Cassini (1947) with inclusion in the Gershgorin union and a constructive \(2 \times 2\) strict sharpness witness, Ostrowski's \(\alpha\)-interpolated row--column localization theorem (1951) for all \(\alpha \in [0, 1]\) via H\"older's inequality, the Bauer--Fike \(\ell^\infty\) eigenvalue perturbation theorem (1960), and the Krylov--Bogoliubov / Weinstein \(\ell^2\) normal residual enclosure bound. All 24 main theorems are unified under a machine-checked semantics lock (\texttt{SpectralLoc/Semantics.lean}) linking \texttt{formal\_claim} to an independent literal transcription \texttt{paper\_claim} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and independent kernel replay via \texttt{lean4checker}. A companion zero-dependency Python verification suite confirms all bounds across 120 complex matrices (420 eigenvalues, 2,100 Ostrowski grid checks, 420 Bauer--Fike perturbations, and 120 unitary normal residual trials).
+We present a Mathlib-grade Lean~4 formalization of five foundational theorems of classical matrix spectral localization and perturbation theory over arbitrary finite-dimensional complex matrices \(A \in \mathbb{C}^{n \times n}\): Gershgorin's row and column disc theorems (1931) with the L\'evy--Desplanques strict diagonal dominance nonsingularity criterion, Brauer's Ovals of Cassini (1947) with inclusion in the Gershgorin union and a constructive \(2 \times 2\) strict sharpness witness, Ostrowski's \(\alpha\)-interpolated row--column localization theorem (1951) for all \(\alpha \in [0, 1]\) via H\"older's inequality, the Bauer--Fike \(\ell^\infty\) eigenvalue perturbation theorem (1960), and the Krylov--Bogoliubov / Weinstein \(\ell^2\) normal residual enclosure bound. All 27 main theorems are unified under a machine-checked semantics lock (\texttt{SpectralLoc/Semantics.lean}) linking \texttt{formal\_claim} to an independent literal transcription \texttt{paper\_claim} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and independent kernel replay via \texttt{lean4checker}. A companion zero-dependency Python verification suite confirms all bounds across 120 complex matrices (420 eigenvalues, 2,100 Ostrowski grid checks, 420 Bauer--Fike perturbations, and 120 unitary normal residual trials).
 \end{abstract}
 
 \section{Introduction}
@@ -51,7 +51,7 @@ For any finite type \(n\) with decidable equality and any \(A \in \mathbb{C}^{n 
 \]
 and, when \(n\) is nonempty, the \(\ell^\infty\) vector norm \(\|v\|_\infty := \max_i \|v_i\|\) and induced \(\ell^\infty\) matrix operator norm \(\|A\|_\infty := \max_i \sum_j \|A_{ij}\|\). A pair \((\mu, v)\) is an eigenpair of \(A\) when \(v \neq 0\) and \(Av = \mu v\).
 
-The verbatim claim locked in \texttt{SpectralLoc/Semantics.lean} asserts all 24 theorems simultaneously over arbitrary finite types \(n\):
+The verbatim claim locked in \texttt{SpectralLoc/Semantics.lean} asserts all 27 theorems simultaneously over arbitrary finite types \(n\):
 \begin{quote}
 For every finite index type \(n\) with decidable equality and every complex matrix \(A, B, E, V, V_{\mathrm{inv}}, U \in \mathbb{C}^{n \times n}\):
 (1)~\(\|Av\|_\infty \le \|A\|_\infty \|v\|_\infty\) (\texttt{vecInfNorm\_mulVec\_le});
@@ -71,7 +71,10 @@ For every finite index type \(n\) with decidable equality and every complex matr
 (19)--(20)~strict Ostrowski dominance (\(\forall i,\ R_i(A)^\alpha C_i(A)^{1-\alpha} < \|A_{ii}\|\)) implies trivial kernel (\texttt{ostrowski\_nonsingular\_ker}) and unit determinant (\texttt{ostrowski\_nonsingular\_det});
 (21)~if \(A = V\,\mathrm{diag}(d)\,V_{\mathrm{inv}}\) with \(VV_{\mathrm{inv}} = V_{\mathrm{inv}}V = I\) and \((\mu, v)\) is an eigenpair of \(A + E\), then \(\exists i,\ \|\mu - d_i\| \le \|V\|_\infty \|V_{\mathrm{inv}}\|_\infty \|E\|_\infty\) (\texttt{bauer\_fike});
 (22)~any unitary matrix \(U^{\mathsf{H}} U = I\) preserves squared \(\ell^2\) norm \(\sum_j \|(Uy)_j\|^2 = \sum_j \|y_j\|^2\) (\texttt{unitary\_l2\_sq\_eq});
-(23)--(24)~if \(U^{\mathsf{H}} U = I\) and \(A = U\,\mathrm{diag}(d)\,U^{\mathsf{H}}\), then for any \(x \in \mathbb{C}^n\) and \(\mu \in \mathbb{C}\), \(\exists i,\ \|\mu - d_i\|^2 \sum_j \|x_j\|^2 \le \sum_j \|((A - \mu I)x)_j\|^2\) (\texttt{normal\_residual\_enclosure\_sq}), and for \(x \neq 0\), \(\exists i,\ \|\mu - d_i\| \le \|(A - \mu I)x\|_2 / \|x\|_2\) (\texttt{normal\_residual\_enclosure}).
+(23)--(24)~if \(U^{\mathsf{H}} U = I\) and \(A = U\,\mathrm{diag}(d)\,U^{\mathsf{H}}\), then for any \(x \in \mathbb{C}^n\) and \(\mu \in \mathbb{C}\), \(\exists i,\ \|\mu - d_i\|^2 \sum_j \|x_j\|^2 \le \sum_j \|((A - \mu I)x)_j\|^2\) (\texttt{normal\_residual\_enclosure\_sq}), and for \(x \neq 0\), \(\exists i,\ \|\mu - d_i\| \le \|(A - \mu I)x\|_2 / \|x\|_2\) (\texttt{normal\_residual\_enclosure});
+(25)~for every eigenpair \((\mu, v)\) of \(A\) and every index \(i\), \((\mu - A_{ii}) v_i = \sum_{j \neq i} A_{ij} v_j\) (\texttt{eigenpair\_row\_eq});
+(26)~every eigenpair \((\mu, v)\) of \(A\) satisfies \(\det(A - \mu I) = 0\) (\texttt{det\_sub\_smul\_eq\_zero\_of\_isEigenpair});
+(27)~whenever \(\det(A - \mu I) = 0\), there exists \(v\) such that \((\mu, v)\) is an eigenpair of \(A\) (\texttt{exists\_isEigenpair\_of\_det\_sub\_smul\_eq\_zero}).
 \end{quote}
 
 \section{Proof Architecture in Lean 4}
@@ -113,7 +116,7 @@ Module / Suite & Certified Scope & Verification Status \\
 \texttt{SpectralLoc/Brauer.lean} & Brauer ovals (1947), inclusion, \(2\times 2\) witness, nonsingularity & Standard axioms, \texttt{lean4checker} \\
 \texttt{SpectralLoc/Ostrowski.lean} & Ostrowski \(\alpha\)-interpolation (1951), nonsingularity & Standard axioms, \texttt{lean4checker} \\
 \texttt{SpectralLoc/BauerFike.lean} & Bauer--Fike (1960), unitary isometry, normal residual bound & Standard axioms, \texttt{lean4checker} \\
-\texttt{SpectralLoc/Semantics.lean} & 24-conjunct \texttt{formal\_claim} \(\leftrightarrow\) \texttt{paper\_claim} lock & Explicit proof, non-\texttt{rfl} \\
+\texttt{SpectralLoc/Semantics.lean} & 27-conjunct \texttt{formal\_claim} \(\leftrightarrow\) \texttt{paper\_claim} lock & Explicit proof, non-\texttt{rfl} \\
 \texttt{python/test\_spectral\_loc.py} & 8 pytest suites, 120 matrices, 420 eigs, 2,100 Ostrowski checks & 8/8 passing (0.18s) \\
 \bottomrule
 \end{tabular}
@@ -123,7 +126,7 @@ Module / Suite & Certified Scope & Verification Status \\
 All Lean modules compile under \texttt{leanprover/lean4:v4.26.0} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and only the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, independently checked by \texttt{SpectralLoc/VerifyAxioms.lean} and replayed by \texttt{lean4checker}.
 
 \section{Conclusion}
-We have formalized five classical pillars of matrix spectral localization and perturbation theory in Lean~4 over Mathlib~\texttt{v4.26.0}, unified under a 24-conjunct semantics lock and corroborated by an independent pure-Python verification suite. The API is designed for direct upstream integration into Mathlib's linear algebra library.
+We have formalized five classical pillars of matrix spectral localization and perturbation theory in Lean~4 over Mathlib~\texttt{v4.26.0}, unified under a 27-conjunct semantics lock and corroborated by an independent pure-Python verification suite. The API is designed for direct upstream integration into Mathlib's linear algebra library.
 
 \bibliographystyle{plain}
 \bibliography{references}

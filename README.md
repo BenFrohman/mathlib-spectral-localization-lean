@@ -4,10 +4,11 @@
 [![Truth Gate](https://github.com/BenFrohman/mathlib-spectral-localization-lean/actions/workflows/truth-gate.yml/badge.svg)](https://github.com/BenFrohman/mathlib-spectral-localization-lean/actions/workflows/truth-gate.yml)
 [![Python CI](https://github.com/BenFrohman/mathlib-spectral-localization-lean/actions/workflows/python-ci.yml/badge.svg)](https://github.com/BenFrohman/mathlib-spectral-localization-lean/actions/workflows/python-ci.yml)
 [![Citation Check](https://github.com/BenFrohman/mathlib-spectral-localization-lean/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/mathlib-spectral-localization-lean/actions/workflows/citation-check.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25694035.svg)](https://doi.org/10.5281/zenodo.25694035)
 
 **Machine-Checked Spectral Localization and Perturbation Theory in Lean 4: Gershgorin, Brauer, Ostrowski, Bauer–Fike, and Normal Residual Enclosures**
 
-A Mathlib-grade Lean 4 (`leanprover/lean4:v4.26.0`, Mathlib `v4.26.0`) formalization of five foundational classical theorems in matrix spectral localization and perturbation theory over arbitrary finite-dimensional complex matrices `Matrix n n ℂ`, paired with a 24-conjunct semantics lock (`SpectralLoc/Semantics.lean`), `lean4checker` kernel replay, and a zero-dependency Python numerical verification suite.
+A Mathlib-grade Lean 4 (`leanprover/lean4:v4.26.0`, Mathlib `v4.26.0`) formalization of five foundational classical theorems in matrix spectral localization and perturbation theory over arbitrary finite-dimensional complex matrices `Matrix n n ℂ`, paired with a 27-conjunct semantics lock (`SpectralLoc/Semantics.lean`), `lean4checker` kernel replay, and a zero-dependency Python numerical verification suite.
 
 ## Proved Mathematical Scope
 
@@ -18,7 +19,7 @@ A Mathlib-grade Lean 4 (`leanprover/lean4:v4.26.0`, Mathlib `v4.26.0`) formaliza
 | `SpectralLoc/Brauer.lean` | Brauer's Ovals of Cassini (1947) for `Fintype.card n ≥ 2`, inclusion inside the Gershgorin union, constructive `2 × 2` strict sharpness witness `[[0, 1], [2, 10]]` at `z = 1`, and Brauer nonsingularity criterion |
 | `SpectralLoc/Ostrowski.lean` | Ostrowski's `α`-interpolated row–column localization theorem (1951) for all `α ∈ [0, 1]` via Hölder's inequality (eigenpair and determinant forms), and Ostrowski nonsingularity criterion |
 | `SpectralLoc/BauerFike.lean` | Bauer–Fike `ℓ^∞` eigenvalue perturbation theorem (1960), unitary `ℓ^2` isometry, and Krylov–Bogoliubov / Weinstein normal residual enclosure (squared and square-root ratio forms) |
-| `SpectralLoc/Semantics.lean` | 24-conjunct semantics lock (`formal_claim ↔ paper_claim`) with explicit componentwise proof |
+| `SpectralLoc/Semantics.lean` | 27-conjunct semantics lock (`formal_claim ↔ paper_claim`) with explicit componentwise proof |
 | `SpectralLoc/VerifyAxioms.lean` | Standard-axiom audit across all 46 public theorems (`propext`, `Classical.choice`, `Quot.sound` only) |
 
 ## Repository Layout
@@ -81,7 +82,9 @@ PYTHONPATH=python pytest -v python/test_spectral_loc.py
 
 ## Citation
 
-Please cite this work using `CITATION.cff` or the BibTeX entry below. Zenodo DOI: to be assigned upon v1.0.0 deposition.
+Please cite this work using `CITATION.cff` or the BibTeX entry below.
+
+- **Zenodo DOI:** [10.5281/zenodo.25694035](https://doi.org/10.5281/zenodo.25694035) (version 1.0.0, December 27, 2026; record [https://zenodo.org/records/25694035](https://zenodo.org/records/25694035)). Concept DOI: [10.5281/zenodo.25694034](https://doi.org/10.5281/zenodo.25694034).
 
 ```bibtex
 @software{frohman2026spectralloc,
@@ -90,7 +93,9 @@ Please cite this work using `CITATION.cff` or the BibTeX entry below. Zenodo DOI
   version = {1.0.0},
   year    = {2026},
   url     = {https://github.com/BenFrohman/mathlib-spectral-localization-lean},
-  license = {Apache-2.0}
+  license = {Apache-2.0},
+  doi          = {10.5281/zenodo.25694035},
+  note         = {ORCID: 0009-0006-7068-3718; Concept DOI: 10.5281/zenodo.25694034}
 }
 ```
 

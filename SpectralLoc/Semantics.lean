@@ -7,8 +7,8 @@ import SpectralLoc.BauerFike
 /-!
 # Semantics Lock (Truth Gate) for Classical Spectral Localization & Perturbation Theory
 
-Locks all 24 main theorems stated in Section 2 of `paper/main.tex`
-(SHA-256: `7ccd233e736cd8b191b1387507f9592b132e62d6270ab39c0a5a35ecb746c96c`)
+Locks all 27 main theorems stated in Section 2 of `paper/main.tex`
+(SHA-256: `36f7821c0b1e1a1584aa802a8726eaea021bc616c9eec25ced99bd68d4b09131`)
 via an independent literal transcription `paper_claim` (expressed directly in Mathlib
 primitives without referencing `formal_claim`) and an explicit componentwise proof of
 `intended_correspondence : formal_claim ↔ paper_claim`.
@@ -18,7 +18,7 @@ namespace SpectralLoc
 
 open Matrix Finset
 
-/-- The 24-conjunct formal theorem bundle proved in `SpectralLoc.{Defs,Gershgorin,Brauer,Ostrowski,BauerFike}`. -/
+/-- The 27-conjunct formal theorem bundle proved in `SpectralLoc.{Defs,Gershgorin,Brauer,Ostrowski,BauerFike}`. -/
 def formal_claim : Prop :=
   -- (1) ℓ^∞ matrix-vector submultiplicativity
   (∀ {n : Type} [Fintype n] [Nonempty n] (A : Matrix n n ℂ) (v : n → ℂ),
@@ -117,13 +117,23 @@ def formal_claim : Prop :=
     Uᴴ * U = 1 → A = U * Matrix.diagonal d * Uᴴ → x ≠ 0 →
     ∃ i : n, ‖μ - d i‖ ≤
       Real.sqrt (∑ j : n, ‖((A - μ • (1 : Matrix n n ℂ)).mulVec x) j‖ ^ 2) /
-        Real.sqrt (∑ j : n, ‖x j‖ ^ 2))
+        Real.sqrt (∑ j : n, ‖x j‖ ^ 2)) ∧
+  -- (25) Eigenpair row equation
+  (∀ {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (μ : ℂ) (v : n → ℂ),
+    IsEigenpair A μ v → ∀ i : n,
+      (μ - A i i) * v i = ∑ j ∈ Finset.univ.erase i, A i j * v j) ∧
+  -- (26) Eigenpair implies vanishing characteristic determinant
+  (∀ {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (μ : ℂ) (v : n → ℂ),
+    IsEigenpair A μ v → (A - μ • (1 : Matrix n n ℂ)).det = 0) ∧
+  -- (27) Vanishing characteristic determinant yields an eigenpair
+  (∀ {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (μ : ℂ),
+    (A - μ • (1 : Matrix n n ℂ)).det = 0 → ∃ v : n → ℂ, IsEigenpair A μ v)
 
 /--
-Independent literal transcription of the 24-conjunct claim in Section 2 of `paper/main.tex`.
+Independent literal transcription of the 27-conjunct claim in Section 2 of `paper/main.tex`.
 
 - Paper path: `paper/main.tex`
-- Paper SHA-256: `7ccd233e736cd8b191b1387507f9592b132e62d6270ab39c0a5a35ecb746c96c`
+- Paper SHA-256: `36f7821c0b1e1a1584aa802a8726eaea021bc616c9eec25ced99bd68d4b09131`
 - Section: Section 2 ("Locked Formal Specification")
 - Verbatim English quote:
   "For every finite index type n with decidable equality and every complex matrix
@@ -143,7 +153,10 @@ Independent literal transcription of the 24-conjunct claim in Section 2 of `pape
   (19)-(20) strict Ostrowski dominance implies trivial kernel and unit determinant;
   (21) if A = V diag(d) V_inv with V V_inv = V_inv V = I and (mu, v) is an eigenpair of A + E, then exists i, ||mu - d_i|| <= ||V||_inf ||V_inv||_inf ||E||_inf;
   (22) any unitary matrix U^H U = I preserves squared l^2 norm;
-  (23)-(24) if U^H U = I and A = U diag(d) U^H, then for any x and mu, exists i, ||mu - d_i||^2 ||x||_2^2 <= ||(A - mu I) x||_2^2, and for x != 0, exists i, ||mu - d_i|| <= ||(A - mu I) x||_2 / ||x||_2."
+  (23)-(24) if U^H U = I and A = U diag(d) U^H, then for any x and mu, exists i, ||mu - d_i||^2 ||x||_2^2 <= ||(A - mu I) x||_2^2, and for x != 0, exists i, ||mu - d_i|| <= ||(A - mu I) x||_2 / ||x||_2;
+  (25) for every eigenpair (mu, v) of A and every index i, (mu - A_ii) v_i = sum_{j != i} A_ij v_j;
+  (26) every eigenpair (mu, v) of A satisfies det(A - mu I) = 0;
+  (27) whenever det(A - mu I) = 0, there exists v such that (mu, v) is an eigenpair of A."
 -/
 def paper_claim : Prop :=
   -- (1)
@@ -273,15 +286,26 @@ def paper_claim : Prop :=
     Uᴴ * U = 1 → A = U * Matrix.diagonal d * Uᴴ → x ≠ 0 →
     ∃ i : n, ‖μ - d i‖ ≤
       Real.sqrt (∑ j : n, ‖((A - μ • (1 : Matrix n n ℂ)).mulVec x) j‖ ^ 2) /
-        Real.sqrt (∑ j : n, ‖x j‖ ^ 2))
+        Real.sqrt (∑ j : n, ‖x j‖ ^ 2)) ∧
+  -- (25)
+  (∀ {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (μ : ℂ) (v : n → ℂ),
+    v ≠ 0 → A.mulVec v = μ • v → ∀ i : n,
+      (μ - A i i) * v i = ∑ j ∈ Finset.univ.erase i, A i j * v j) ∧
+  -- (26)
+  (∀ {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (μ : ℂ) (v : n → ℂ),
+    v ≠ 0 → A.mulVec v = μ • v → (A - μ • (1 : Matrix n n ℂ)).det = 0) ∧
+  -- (27)
+  (∀ {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (μ : ℂ),
+    (A - μ • (1 : Matrix n n ℂ)).det = 0 →
+      ∃ v : n → ℂ, v ≠ 0 ∧ A.mulVec v = μ • v)
 
 /-- Explicit componentwise proof that `formal_claim` and `paper_claim` are logically equivalent. -/
 theorem intended_correspondence : formal_claim ↔ paper_claim := by
   constructor
   · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-            h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24⟩
+            h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro n _ _ A v; exact h1 A v
     · intro n _ _ A B; exact h2 A B
     · intro n _ _ _; exact h3
@@ -307,10 +331,15 @@ theorem intended_correspondence : formal_claim ↔ paper_claim := by
     · intro n _ _ U y hU; exact h22 U y hU
     · intro n _ _ _ A U d x μ hU hA; exact h23 A U d x μ hU hA
     · intro n _ _ _ A U d x μ hU hA hx; exact h24 A U d x μ hU hA hx
+    · intro n _ _ A μ v hv hmul i; exact h25 A μ v ⟨hv, hmul⟩ i
+    · intro n _ _ A μ v hv hmul; exact h26 A μ v ⟨hv, hmul⟩
+    · intro n _ _ A μ hdet
+      obtain ⟨v, hv⟩ := h27 A μ hdet
+      exact ⟨v, hv.1, hv.2⟩
   · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
-            h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24⟩
+            h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro n _ _ A v; exact h1 A v
     · intro n _ _ A B; exact h2 A B
     · intro n _ _ _; exact h3
@@ -336,11 +365,16 @@ theorem intended_correspondence : formal_claim ↔ paper_claim := by
     · intro n _ _ U y hU; exact h22 U y hU
     · intro n _ _ _ A U d x μ hU hA; exact h23 A U d x μ hU hA
     · intro n _ _ _ A U d x μ hU hA hx; exact h24 A U d x μ hU hA hx
+    · intro n _ _ A μ v heig i; exact h25 A μ v heig.1 heig.2 i
+    · intro n _ _ A μ v heig; exact h26 A μ v heig.1 heig.2
+    · intro n _ _ A μ hdet
+      obtain ⟨v, hv0, hmul⟩ := h27 A μ hdet
+      exact ⟨v, hv0, hmul⟩
 
-/-- Machine-checked proof of all 24 conjuncts in `formal_claim`. -/
+/-- Machine-checked proof of all 27 conjuncts in `formal_claim`. -/
 theorem formal_claim_holds : formal_claim := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-          ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n _ _ A v; exact vecInfNorm_mulVec_le A v
   · intro n _ _ A B; exact matInfNorm_mul_le A B
   · intro n _ _ _; exact matInfNorm_one
@@ -365,6 +399,9 @@ theorem formal_claim_holds : formal_claim := by
   · intro n _ _ U y hU; exact unitary_l2_sq_eq hU y
   · intro n _ _ _ A U d x μ hU hA; exact normal_residual_enclosure_sq hU hA x μ
   · intro n _ _ _ A U d x μ hU hA hx; exact normal_residual_enclosure hU hA hx μ
+  · intro n _ _ A μ v h i; exact eigenpair_row_eq h i
+  · intro n _ _ A μ v h; exact det_sub_smul_eq_zero_of_isEigenpair h
+  · intro n _ _ A μ h; exact exists_isEigenpair_of_det_sub_smul_eq_zero h
 
 /-- Certified transport of `formal_claim_holds` across `intended_correspondence`. -/
 theorem paper_claim_holds : paper_claim :=
