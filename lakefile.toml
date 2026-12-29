@@ -22,5 +22,6 @@ roots = [
   "SpectralLoc.Ostrowski",
   "SpectralLoc.BauerFike",
   "SpectralLoc.Semantics",
-  "SpectralLoc.VerifyAxioms"
+  "SpectralLoc.VerifyAxioms",
+  "Lean4LeanFreshCheck"
 ]
